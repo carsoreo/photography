@@ -30,6 +30,7 @@ a { color: inherit; text-decoration-color: var(--muted); text-decoration-thickne
 ul { list-style: none; margin: 0; padding: 0; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 0; }
 .i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; flex: none; }
+a, button { -webkit-tap-highlight-color: transparent; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; z-index: 50; left: var(--edge); top: 8px; padding: 10px 16px; background: var(--accent); color: var(--bg); transform: translateY(-200%); }
 .skip:focus { transform: none; }
@@ -153,14 +154,20 @@ footer > span { margin-right: auto; }
 footer a { line-height: 44px; }
 
 /* Viewer: a native <dialog>, so focus stays inside it, the page behind is inert and Esc closes it */
-.lb { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--text); background: color-mix(in oklab, var(--tone, #000) 20%, #060707); overflow: hidden; }
+.lb { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--text); background: none; overflow: hidden; }
+/* The viewer's color is its own layer, so it can fade while the photo flies. */
+.lb .ground { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in oklab, var(--tone, #000) 20%, #060707); transition: background-color .4s; }
 .lb[open] { display: grid; grid-template: 60px minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+.lb.arriving > * { opacity: 0; }
+.lb.leaving { pointer-events: none; }
 .lb .bar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 0 20px; font-size: 15px; position: relative; z-index: 2; }
 .lb .n { margin-right: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
 .lb .bar button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 12px; }
 .lb figure { grid-area: 2 / 1; margin: 0; display: grid; place-items: center; min-height: 0; padding: 0 84px; container-type: size; }
 /* Sized from the photo's shape (--r), not its pixels, so the miniature fills the same box the full image will. */
 .lb figure img { width: min(100cqw, 100cqh * var(--r, 1.5)); aspect-ratio: var(--r, 1.5); object-fit: contain; background: color-mix(in srgb, var(--tone) 45%, #060707); cursor: zoom-in; user-select: none; }
+.lb figure img { grid-area: 1 / 1; }
+.lb figure .off { opacity: 0; pointer-events: none; }
 .lb.zoomed figure { overflow: hidden; }
 .lb.zoomed figure img { cursor: grab; touch-action: none; transform: translate(var(--tx), var(--ty)) scale(var(--zoom)); }
 .lb.zoomed :is(.prev, .next) { visibility: hidden; }
@@ -181,7 +188,6 @@ footer a { line-height: 44px; }
 /* Anything captured by a transition cannot be clicked until it ends. Paging captures only the photo, and clicks pass
    through the overlay, so quick ones on the buttons are not lost. */
 ::view-transition { pointer-events: none; }
-.paging { view-transition-name: none; }
 /* The photo travels between its tile and the viewer; everything else cross-fades. */
 /* The opener's photo opens like any other: a clear button lies over it. */
 .frame .cover { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; }
@@ -195,9 +201,6 @@ html:not(:has(.collection)) .watch { display: none; } /* nothing to watch until 
 ::view-transition-old(sky), ::view-transition-new(sky) { height: 100%; object-fit: cover; }
 /* The bird travels over with it, so it skips its own entrance. */
 [data-arrived] .hero .eagle { opacity: 1 !important; animation: none !important; }
-[data-motion="on"] .vt, [data-motion="on"] .lb figure img { view-transition-name: photo; }
-::view-transition-group(photo) { animation-duration: .5s; animation-timing-function: var(--ease-out); }
-::view-transition-old(photo), ::view-transition-new(photo) { height: 100%; object-fit: cover; }
 
 /* ---- Motion ---- */
 [data-motion="on"] {
@@ -304,6 +307,7 @@ html:not(:has(.collection)) .watch { display: none; } /* nothing to watch until 
   .lb .bar span:not(.n) { display: none; }
   .lb .prev, .lb .next { align-self: end; height: 56px; width: 56px; }
   .lb figure { padding-bottom: 60px; }
+  .lb .shop[hidden] { display: inline; visibility: hidden; } /* keeps its line, so photos do not shift while paging */
   .lb .meta { flex-direction: column; align-items: center; padding: 8px 16px 14px; text-align: center; }
   footer > span { flex-basis: 100%; }
 }

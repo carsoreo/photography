@@ -127,11 +127,11 @@ for (const [key, { title, cover, blurb }] of Object.entries(COLLECTIONS)) {
 }
 
 let gridWidth = 0;
-new ResizeObserver(() => {
+new ResizeObserver(() => requestAnimationFrame(() => { // a frame later: laying out inside the observer would call it again
   if (grids[0].clientWidth === gridWidth) return;
   gridWidth = grids[0].clientWidth;
   grids.forEach(justify);
-}).observe($('collections'));
+})).observe($('collections'));
 
 /* ---- How they were shot ---- */
 
@@ -289,17 +289,32 @@ new ResizeObserver(() => { if (landed && stack.clientWidth !== lastWidth) { last
 
 /* ---- Viewer ---- */
 
-// The photo grows out of the tile that opened it and shrinks back into the tile of the photo it ends on, as a view
-// transition. Browsers without view transitions cut straight to the result.
-const lb = $('lb'), img = make('img', { draggable: false }), strip = $('lb-strip');
-$('lb-fig').append(img);
+// The photo grows out of the tile that opened it and shrinks back into the tile of the photo it ends on (see fly). These
+// are plain animations, not view transitions: closing the viewer in one crashes Safari's engine (WebKit, Dec 2026).
+const lb = $('lb'), strip = $('lb-strip');
+// Two layers, so the last photo stays up until the next one can be painted. `img` is the one in use.
+const layers = [0, 1].map(() => make('img', { draggable: false, alt: '' }));
+let img = layers[0];
+layers[1].className = 'off';
+$('lb-fig').append(...layers);
 let set = [], cur = 0, from = null;
-function morph(change) {
-  if (!document.startViewTransition) return Promise.resolve(change());
-  const t = document.startViewTransition(change);
-  // A skipped transition (a hidden tab, or a second one starting) still makes the change; only `ready` rejects.
-  t.ready.catch(() => {});
-  return t.finished;
+// Moves the photo between its tile and the viewer: `out` true opens, false closes. The tile shows the photo cropped to
+// fill, so the flying photo is scaled to cover the tile and clipped to it. Resolves when it has landed.
+function fly(tile, out) {
+  const around = [...lb.children].filter(el => el !== $('lb-fig')), way = out ? 'normal' : 'reverse';
+  const run = (el, frames, ms) => el.animate(frames, { duration: ms, easing: out ? 'cubic-bezier(.22, 1, .36, 1)' : 'cubic-bezier(.64, 0, .78, 0)', direction: way, fill: 'both' });
+  const to = img.getBoundingClientRect(), at = picture(tile)?.getBoundingClientRect();
+  const seen = at?.width && at.bottom > 0 && at.top < innerHeight && to.width;
+  let going;
+  if (!moving() || !seen) going = [run(lb, { opacity: [0, 1] }, 180)];
+  else {
+    const s = Math.max(at.width / to.width, at.height / to.height), x = (to.width - at.width / s) / 2, y = (to.height - at.height / s) / 2;
+    const shift = `translate(${at.x + at.width / 2 - to.x - to.width / 2}px, ${at.y + at.height / 2 - to.y - to.height / 2}px) scale(${s})`;
+    const ms = out ? 480 : 300;
+    going = [run(img, { transform: [shift, 'none'], clipPath: [`inset(${y}px ${x}px)`, 'inset(0px 0px)'] }, ms),
+      ...around.map(el => run(el, { opacity: [0, 1] }, ms))];
+  }
+  return Promise.all(going.map(g => g.finished)).catch(() => {}).then(() => () => going.forEach(g => g.cancel()));
 }
 // `was` is the name of a photo that has moved to another collection, so its old link still works.
 const photoAt = hash => photos.findIndex(p => '#' + slug(p) === hash || '#' + p.was === hash);
@@ -329,7 +344,9 @@ function show(n) {
   shown = performance.now();
   later = setTimeout(() => {
     const load = full = new Image();
-    load.onload = () => { if (full === load) { img.src = p.src; full = null; new Image().src = photos[set[(cur + 1) % set.length]].src; } };
+    const mine = img;
+    // Decoded first, so swapping it in never leaves a blank frame.
+    load.onload = () => load.decode().catch(() => {}).then(() => { if (full === load) { mine.src = p.src; full = null; new Image().src = photos[set[(cur + 1) % set.length]].src; } });
     load.src = p.src;
   }, pace);
   $('lb-n').textContent = set.length > 1 ? `${cur + 1} of ${set.length}` : '';
@@ -361,14 +378,14 @@ function open(i, list, tile, push = true) {
     history.scrollRestoration = 'manual'; // closing lands on the photo's tile, not where the page was
     history.pushState({ viewer: true }, '', '#' + slug(photos[i]));
   }
-  picture(tile)?.classList.add('vt');
-  morph(() => {
-    picture(tile)?.classList.remove('vt');
-    lb.showModal();
-    // Padding stands in for the scrollbar, so the page behind keeps its width.
-    root.style.paddingRight = `${innerWidth - root.clientWidth}px`;
-    root.style.overflow = 'hidden';
-    return show(list.indexOf(i));
+  lb.classList.add('arriving'); // see-through until the photo can be painted
+  lb.showModal();
+  // Padding stands in for the scrollbar, so the page behind keeps its width.
+  root.style.paddingRight = `${innerWidth - root.clientWidth}px`;
+  root.style.overflow = 'hidden';
+  show(list.indexOf(i)).then(() => {
+    lb.classList.remove('arriving');
+    fly(tile, true).then(done => done());
   });
 }
 let leaving = false;
@@ -387,7 +404,14 @@ function shut() {
   clearTimeout(later);
   // The photo may still be folded away; focusing its tile scrolls it into view, so it has somewhere to land.
   if (tile?.hidden) tile.closest('section').unfold();
-  morph(() => { lb.close(); tile?.focus(); picture(tile)?.classList.add('vt'); }).finally(() => picture(tile)?.classList.remove('vt'));
+  tile?.scrollIntoView({ block: 'nearest' });
+  lb.classList.add('leaving');
+  fly(tile, false).then(done => {
+    lb.close();
+    done();
+    lb.classList.remove('leaving');
+    tile?.focus({ preventScroll: true });
+  });
 }
 // Follows the address: Back and Forward, and a photo link pasted into an open page.
 function route() {
@@ -395,7 +419,7 @@ function route() {
   if (i < 0 || leaving) {
     if (i >= 0) history.replaceState(null, '', location.pathname + location.search); // went back onto another photo's link
     leaving = false;
-    if (lb.open) shut();
+    if (lb.open && !lb.classList.contains('leaving')) shut();
     history.scrollRestoration = 'auto';
     return;
   }
@@ -406,13 +430,21 @@ function route() {
   page(() => set.indexOf(i));
 }
 addEventListener('popstate', route);
-// While paging, only the photo is part of the transition (.paging in style.css). The buttons stay live under it, so
-// quick clicks all count.
-let paging = 0;
+// Paging crossfades inside the viewer. It is not a view transition, because on phones the page behind the viewer could
+// show for a moment during one.
+let turns = 0;
 function page(to) {
-  paging++;
-  root.classList.add('paging');
-  morph(() => show(to())).finally(() => { if (!--paging) root.classList.remove('paging'); });
+  const mine = ++turns, old = img, ms = moving() ? 450 : 200;
+  layers.forEach(l => l.getAnimations().forEach(a => a.cancel()));
+  zoom(false);
+  img = layers.find(l => l !== old);
+  show(to()).then(() => {
+    if (mine !== turns) return; // paged again meanwhile: that turn takes over
+    img.className = '';
+    old.className = 'off';
+    img.animate({ opacity: [0, 1] }, { duration: ms, easing: 'ease' });
+    old.animate({ opacity: [1, 1, 0] }, { duration: ms, easing: 'ease' });
+  });
 }
 const step = by => { if (set.length > 1) page(() => cur + by); };
 
@@ -477,17 +509,17 @@ function zoom(on, e) {
   else move(last.x, last.y);
 }
 $('lb-zoom').onclick = () => zoom(!lb.classList.contains('zoomed'));
-img.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, from: pan, far: false }; if (lb.classList.contains('zoomed')) img.setPointerCapture(e.pointerId); });
-img.addEventListener('pointermove', e => {
-  if (!lb.classList.contains('zoomed')) return;
+$('lb-fig').addEventListener('pointerdown', e => { if (e.target !== img) return; drag = { x: e.clientX, y: e.clientY, from: pan, far: false }; if (lb.classList.contains('zoomed')) img.setPointerCapture(e.pointerId); });
+$('lb-fig').addEventListener('pointermove', e => {
+  if (!lb.classList.contains('zoomed') || e.target !== img) return;
   if (e.pointerType === 'mouse') return point(e);
   if (!drag) return;
   if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.far = true;
   lb.classList.add('drag');
   move(drag.from.x + e.clientX - drag.x, drag.from.y + e.clientY - drag.y);
 });
-img.addEventListener('pointerup', () => lb.classList.remove('drag'));
-img.addEventListener('click', e => { if (!drag?.far) zoom(!lb.classList.contains('zoomed'), e); drag = null; });
+$('lb-fig').addEventListener('pointerup', () => lb.classList.remove('drag'));
+$('lb-fig').addEventListener('click', e => { if (e.target !== img) return; if (!drag?.far) zoom(!lb.classList.contains('zoomed'), e); drag = null; });
 
 $('lb-copy').onclick = async () => {
   const b = $('lb-copy');

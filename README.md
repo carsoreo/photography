@@ -16,7 +16,7 @@ Wildlife, landscape and street photography by Carson Orejola. A static site in p
 - **Justified grid.** The row breaks are worked out so every row is full and as close as possible to one height. Photos pull from soft to sharp once, over a placeholder in their own dominant color.
 - **How they were shot.** All the photos stack into a histogram by focal length, aperture, shutter speed, ISO, year or color, and fly to their new columns when the setting changes. The arrow keys move through it, and it takes one tab stop.
 - **Slideshow.** One link on the first screen plays the whole gallery, five seconds a photo, with a pause button.
-- **Viewer.** Keyboard and swipe navigation, zoom to the file's own pixels with panning, a filmstrip, and a link for every photo (`#wildlife-30`). The photo grows out of its thumbnail and shrinks back into it, as a view transition, and Back closes it.
+- **Viewer.** Keyboard and swipe navigation, zoom to the file's own pixels with panning, a filmstrip, and a link for every photo (`#wildlife-30`). The photo grows out of its thumbnail and shrinks back into it, and Back closes it.
 - **Motion switch.** Motion follows the system's reduced-motion setting until the visitor chooses. The choice is saved and shared with [my resume site](https://carsoreo.github.io/).
 - **Privacy.** Images are resized and stripped of metadata, including GPS, before they are committed. Captions come from a separate data file.
 
