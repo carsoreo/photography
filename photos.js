@@ -427,7 +427,8 @@ window.PHOTOS = [
   "camera": "Canon EOS R7",
   "lens": "RF100-400mm F5.6-8 IS USM",
   "settings": "400mm \u00b7 f/8 \u00b7 1/500s \u00b7 ISO 5000",
-  "tone": "#6e7e52"
+  "tone": "#6e7e52",
+  "hide": true
  },
  {
   "src": "photos/wildlife/wildlife-38.jpg",
@@ -696,7 +697,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S55-250mm f/4-5.6 IS II",
   "settings": "250mm \u00b7 f/5.6 \u00b7 1/400s \u00b7 ISO 100",
-  "tone": "#5a6888"
+  "tone": "#5a6888",
+  "hide": true
  },
  {
   "src": "photos/wildlife/wildlife-15.jpg",
@@ -727,6 +729,7 @@ window.PHOTOS = [
   "lens": "EF-S55-250mm f/4-5.6 IS II",
   "settings": "250mm \u00b7 f/5.6 \u00b7 1/800s \u00b7 ISO 100",
   "tone": "#919191",
+  "hide": true,
   "crop": [
    0.08,
    0.2211,
@@ -1400,7 +1403,8 @@ window.PHOTOS = [
   "camera": "Canon EOS R7",
   "lens": "RF100-400mm F5.6-8 IS USM",
   "settings": "100mm \u00b7 f/5.6 \u00b7 1/40s \u00b7 ISO 6400",
-  "tone": "#56685e"
+  "tone": "#56685e",
+  "hide": true
  },
  {
   "src": "photos/landscapes/landscapes-16.jpg",
@@ -1413,7 +1417,8 @@ window.PHOTOS = [
   "camera": "Canon EOS R7",
   "lens": "RF100-400mm F5.6-8 IS USM",
   "settings": "100mm \u00b7 f/5.6 \u00b7 1/320s \u00b7 ISO 6400",
-  "tone": "#76874c"
+  "tone": "#76874c",
+  "hide": true
  },
  {
   "src": "photos/landscapes/landscapes-17.jpg",
@@ -1487,7 +1492,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S18-55mm f/3.5-5.6 IS STM",
   "settings": "55mm \u00b7 f/6.3 \u00b7 1/640s \u00b7 ISO 200",
-  "tone": "#824d43"
+  "tone": "#824d43",
+  "hide": true
  },
  {
   "src": "photos/street/street-05.jpg",
@@ -1515,7 +1521,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S18-55mm f/3.5-5.6 IS STM",
   "settings": "55mm \u00b7 f/5.6 \u00b7 1/640s \u00b7 ISO 160",
-  "tone": "#5f5342"
+  "tone": "#5f5342",
+  "hide": true
  },
  {
   "src": "photos/street/street-07.jpg",
@@ -1528,7 +1535,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S18-55mm f/3.5-5.6 IS STM",
   "settings": "37mm \u00b7 f/5.6 \u00b7 1/250s \u00b7 ISO 100",
-  "tone": "#f3d8c0"
+  "tone": "#f3d8c0",
+  "hide": true
  },
  {
   "src": "photos/street/street-08.jpg",
@@ -1541,7 +1549,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S18-55mm f/3.5-5.6 IS STM",
   "settings": "55mm \u00b7 f/6.3 \u00b7 1/640s \u00b7 ISO 200",
-  "tone": "#173548"
+  "tone": "#173548",
+  "hide": true
  },
  {
   "src": "photos/street/street-09.jpg",
@@ -1569,7 +1578,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S55-250mm f/4-5.6 IS II",
   "settings": "232mm \u00b7 f/5.6 \u00b7 1/500s \u00b7 ISO 6400",
-  "tone": "#251d21"
+  "tone": "#251d21",
+  "hide": true
  },
  {
   "src": "photos/street/street-11.jpg",
@@ -1629,7 +1639,8 @@ window.PHOTOS = [
   "camera": "Canon EOS R7",
   "lens": "RF100-400mm F5.6-8 IS USM",
   "settings": "100mm \u00b7 f/7.1 \u00b7 1/400s \u00b7 ISO 2000",
-  "tone": "#333333"
+  "tone": "#333333",
+  "hide": true
  },
  {
   "src": "photos/street/street-14.jpg",
@@ -1642,7 +1653,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S24mm f/2.8 STM",
   "settings": "24mm \u00b7 f/2.8 \u00b7 1/800s \u00b7 ISO 1000",
-  "tone": "#736f68"
+  "tone": "#736f68",
+  "title": "Stickers on a Pipe"
  },
  {
   "src": "photos/street/street-15.jpg",
@@ -1655,7 +1667,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S55-250mm f/4-5.6 IS II",
   "settings": "65mm \u00b7 f/4.5 \u00b7 1/800s \u00b7 ISO 6400",
-  "tone": "#364560"
+  "tone": "#364560",
+  "hide": true
  },
  {
   "src": "photos/street/street-16.jpg",
@@ -1730,7 +1743,8 @@ window.PHOTOS = [
   "camera": "Canon Rebel SL1",
   "lens": "EF-S24mm f/2.8 STM",
   "settings": "24mm \u00b7 f/2.8 \u00b7 1/1600s \u00b7 ISO 100",
-  "tone": "#516d9b"
+  "tone": "#516d9b",
+  "hide": true
  },
  {
   "src": "photos/street/street-21.jpg",

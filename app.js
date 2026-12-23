@@ -79,6 +79,20 @@ function justify(grid) {
   const css = getComputedStyle(root), target = parseFloat(css.getPropertyValue('--row')), gap = parseFloat(css.getPropertyValue('--gap'));
   const items = [...grid.children].filter(t => !t.hidden), width = grid.clientWidth - 2 * gap - .5;
   const ratio = t => t.dataset.i ? shape(photos[t.dataset.i]) : 1.5;
+  const place = (row, height) => row.forEach(t => {
+    const wide = ratio(t) * height, img = t.querySelector('img');
+    Object.assign(t.style, { width: `${wide}px`, height: `${height}px` });
+    if (img) img.sizes = `${Math.ceil(wide / inner(photos[t.dataset.i]).w)}px`;
+  });
+  // On a phone: one wide photo across the screen, then two rows of two, and again, so no bird ends up a speck.
+  if (width < 560) {
+    for (let n = 0, rows = 0; n < items.length; rows++) {
+      const alone = n === items.length - 1 || (rows % 3 === 0 && ratio(items[n]) > 1.2), row = items.slice(n, n + (alone ? 1 : 2));
+      place(row, (width - gap * (row.length - 1)) / row.reduce((sum, t) => sum + ratio(t), 0));
+      n += row.length;
+    }
+    return;
+  }
   const best = [{ cost: 0 }]; // best[n]: the cheapest way to lay out the first n tiles
   for (let end = 1; end <= items.length; end++) {
     best[end] = { cost: Infinity };
@@ -90,11 +104,7 @@ function justify(grid) {
     }
   }
   for (let end = items.length; end; end = best[end].start)
-    for (let n = best[end].start; n < end; n++) {
-      const wide = ratio(items[n]) * best[end].height, img = items[n].querySelector('img');
-      Object.assign(items[n].style, { width: `${wide}px`, height: `${best[end].height}px` });
-      if (img) img.sizes = `${Math.ceil(wide / inner(photos[items[n].dataset.i]).w)}px`;
-    }
+    place(items.slice(best[end].start, end), best[end].height);
 }
 const grids = [];
 $('collections').replaceChildren();
@@ -317,7 +327,7 @@ function fly(tile, out) {
   return Promise.all(going.map(g => g.finished)).catch(() => {}).then(() => () => going.forEach(g => g.cancel()));
 }
 // `was` is the name of a photo that has moved to another collection, so its old link still works.
-const photoAt = hash => photos.findIndex(p => '#' + slug(p) === hash || '#' + p.was === hash);
+const photoAt = hash => photos.findIndex(p => '#' + slug(p) === hash || (p.was && '#' + p.was === hash));
 const tileOf = i => $('collections').querySelector(`[data-i="${i}"]`);
 const picture = tile => tile?.matches('.cover') ? tile.parentElement.querySelector('img') : tile; // what the photo grows out of
 const listOf = i => photos[i].hide ? [i] : all; // a hidden photo opens on its own
@@ -328,7 +338,7 @@ function show(n) {
   zoom(false);
   cur = (n + set.length) % set.length;
   const i = set[cur], p = photos[i];
-  history.replaceState(history.state, '', '#' + slug(p));
+  try { history.replaceState(history.state, '', '#' + slug(p)); } catch { /* Safari allows 100 of these in 10 seconds */ }
   from = from?.closest('.stack') ? shots[i] : tileOf(i);
   lb.style.setProperty('--tone', p.tone);
   img.style.setProperty('--r', p.w / p.h);
@@ -375,7 +385,6 @@ function open(i, list, tile, push = true) {
   from = tile;
   fill(list);
   if (push) {
-    history.scrollRestoration = 'manual'; // closing lands on the photo's tile, not where the page was
     history.pushState({ viewer: true }, '', '#' + slug(photos[i]));
   }
   lb.classList.add('arriving'); // see-through until the photo can be painted
@@ -420,7 +429,6 @@ function route() {
     if (i >= 0) history.replaceState(null, '', location.pathname + location.search); // went back onto another photo's link
     leaving = false;
     if (lb.open && !lb.classList.contains('leaving')) shut();
-    history.scrollRestoration = 'auto';
     return;
   }
   if (!history.state?.viewer) history.replaceState({ viewer: true }, '');
@@ -430,6 +438,10 @@ function route() {
   page(() => set.indexOf(i));
 }
 addEventListener('popstate', route);
+// Closing lands on the photo's tile, so the browser must not put the page back where it was. A reload still may.
+history.scrollRestoration = 'manual';
+addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
+addEventListener('pageshow', () => { history.scrollRestoration = 'manual'; });
 // Paging crossfades inside the viewer. It is not a view transition, because on phones the page behind the viewer could
 // show for a moment during one.
 let turns = 0;
@@ -470,7 +482,7 @@ $('lb-next').onclick = () => turn(1);
 lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') close(); });
 // Esc leaves the zoom first, then closes our way (with the transition). `close` also covers a browser-forced close.
 lb.addEventListener('cancel', e => { e.preventDefault(); lb.classList.contains('zoomed') ? zoom(false) : close(); });
-lb.addEventListener('close', () => { root.style.overflow = root.style.paddingRight = ''; if (photoAt(location.hash) >= 0) { leaving = false; close(); } });
+lb.addEventListener('close', () => { play(false); root.style.overflow = root.style.paddingRight = ''; if (photoAt(location.hash) >= 0) { leaving = false; close(); } });
 
 // Zoom shows the file's own pixels (at least double size). The mouse pans by pointing, a finger by dragging, and
 // the arrow keys work for both.
@@ -526,8 +538,9 @@ $('lb-copy').onclick = async () => {
   let said = 'Link copied';
   try { await navigator.clipboard.writeText(location.href); } catch { said = 'Copy it from the address bar'; }
   $('lb-say').textContent = b.lastChild.textContent = said;
+  b.classList.toggle('failed', said !== 'Link copied'); // on a phone the words only show when they are needed
   b.querySelector('use').setAttribute('href', said === 'Link copied' ? '#i-done' : '#i-link');
-  setTimeout(() => { b.lastChild.textContent = 'Copy link'; $('lb-say').textContent = ''; b.querySelector('use').setAttribute('href', '#i-link'); }, 2400);
+  setTimeout(() => { b.classList.remove('failed'); b.lastChild.textContent = 'Copy link'; $('lb-say').textContent = ''; b.querySelector('use').setAttribute('href', '#i-link'); }, 2400);
 };
 $('lb-copy').setAttribute('aria-label', 'Copy link');
 addEventListener('keydown', e => {
@@ -538,13 +551,15 @@ addEventListener('keydown', e => {
   if (lb.classList.contains('zoomed')) move(pan.x + x * 120, pan.y + y * 120);
   else if (x) turn(-x);
 });
-let x0 = null;
-lb.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && !lb.classList.contains('zoomed') ? e.touches[0].clientX : null; }, { passive: true });
+// The pan limits belong to one screen shape, so turning the phone leaves the zoom.
+addEventListener('resize', () => { if (lb.classList.contains('zoomed')) zoom(false); });
+let x0 = null, y0 = 0;
+lb.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && !lb.classList.contains('zoomed') && !(visualViewport?.scale > 1) ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
 lb.addEventListener('touchend', e => {
   if (x0 === null) return;
-  const dx = e.changedTouches[0].clientX - x0;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
   x0 = null;
-  if (Math.abs(dx) > 50) { if (drag) drag.far = true; turn(dx < 0 ? 1 : -1); }
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { if (drag) drag.far = true; turn(dx < 0 ? 1 : -1); }
 });
 
 /* ---- Page ---- */

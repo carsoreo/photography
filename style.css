@@ -61,7 +61,7 @@ nav ul a.active::after { transform: none; }
 .sky img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .58; }
 .hero h1 { inset: auto 0 0; text-align: center; pointer-events: none; font: 400 var(--name)/.74 "Tangerine", cursive; white-space: nowrap; color: #F6F3EA; padding-bottom: .1em; margin-left: -.06em; }
 /* Hung from the lettering, so the bird crosses the O at every size. */
-.climb { left: 53.5%; bottom: calc(var(--name) * .7); width: min(31vw, 50svh); }
+.climb { left: 53.5%; bottom: calc(var(--name) * .7); width: min(29vw, 46svh); }
 .eagle { display: block; width: 100%; height: auto; }
 .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 64px; padding: 26px var(--edge) 28px; position: relative; z-index: 1; background: var(--bg); }
 .foot p { font-size: 18px; line-height: 1.45; max-width: 34ch; }
@@ -178,6 +178,9 @@ footer a { line-height: 44px; }
 .lb .meta { grid-row: 3; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 28px; padding: 14px 24px; font-size: 15px; color: #C9CECB; font-variant-numeric: tabular-nums; }
 .lb .meta b { font: 400 21px/1.3 "Oranienbaum", Georgia, serif; color: var(--text); }
 .lb .meta :empty { display: none; }
+.nb { white-space: nowrap; }
+dialog:focus { outline: 0; } /* a dialog takes the focus itself, so no button looks pressed after a tap */
+.lb button, .menu button { touch-action: manipulation; }
 .lb .shop { color: var(--text); line-height: 44px; }
 .lb.single :is(.prev, .next, .strip, .track, #lb-play) { display: none; }
 .lb .strip { grid-row: 4; display: flex; justify-content: safe center; gap: 3px; overflow: hidden; padding: 0 0 18px; }
@@ -293,7 +296,7 @@ html:not(:has(.collection)) .watch { display: none; } /* nothing to watch until 
   .name b { display: inline; margin-left: 8px; }
   .hero h1 { line-height: .7; padding-bottom: .16em; margin: 0; }
   .hero h1 span { display: block; }
-  .climb { left: 33%; bottom: calc(var(--name) * 1.44); width: min(64vw, 36svh); }
+  .climb { left: 33%; bottom: calc(var(--name) * 1.44); width: min(60vw, 25svh, 40svh - 122px); }
   .foot { padding: 18px var(--edge) 20px; gap: 14px; }
   .foot p { font-size: 17px; }
   .foot ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
@@ -305,6 +308,7 @@ html:not(:has(.collection)) .watch { display: none; } /* nothing to watch until 
   .dims label { line-height: 44px; }
   .lb .bar { padding: 0 8px; }
   .lb .bar span:not(.n) { display: none; }
+  .lb .bar .failed span { display: inline; }
   .lb .prev, .lb .next { align-self: end; height: 56px; width: 56px; }
   .lb figure { padding-bottom: 60px; }
   .lb .shop[hidden] { display: inline; visibility: hidden; } /* keeps its line, so photos do not shift while paging */

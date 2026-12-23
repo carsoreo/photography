@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only this site's own files run or load. A changed inline script needs a new hash; the test prints it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1iH9vu8Dmj85+F/PMkGtglrjrfA3AJej3H4E8wzuFOU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carson Orejola, photography</title>
 <meta name="description" content="Wildlife, landscape and street photography by Carson Orejola (@car_sore).">
@@ -40,7 +42,7 @@
   {
     let saved = null;
     try { saved = localStorage.getItem('motion'); } catch { /* storage blocked: follow the system */ }
-    document.documentElement.dataset.motion = saved || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+    document.documentElement.dataset.motion = ['on', 'off'].includes(saved) ? saved : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
   }
   // The hero waits for app.js to start its entrance. If a script fails to load or breaks, show the hero anyway and
   // drop the controls that would do nothing (data-plain in style.css).
@@ -104,7 +106,7 @@
   <button class="burger" id="burger" type="button" aria-label="Open the menu" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
 </nav>
 
-<dialog class="menu" id="menu" aria-label="Menu">
+<dialog class="menu" id="menu" aria-label="Menu" autofocus>
   <button class="close" type="button" aria-label="Close the menu"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
   <ul>
     <li><a href="#wildlife">Wildlife</a></li>
@@ -166,14 +168,14 @@
       <div><dt>Canon EOS R7</dt><dd>Main camera</dd></div>
       <div><dt>Canon RF 100-400mm f/5.6-8 IS USM</dt><dd>Wildlife and landscapes</dd></div>
       <div><dt>Canon EOS Rebel SL1</dt><dd>Older camera</dd></div>
-      <div><dt>Canon EF-S 55-250mm, EF-S 24mm f/2.8 and EF-S 18-55mm</dt><dd>Lenses for the SL1</dd></div>
+      <div><dt>Canon <span class="nb">EF-S 55-250mm</span>, <span class="nb">EF-S 24mm f/2.8</span> and <span class="nb">EF-S 18-55mm</span></dt><dd>Lenses for the SL1</dd></div>
       <div><dt>Olympus E-500</dt><dd>Older DSLR</dd></div>
     </dl>
   </section>
   <section id="contact">
     <h2>Contact</h2>
-    <p>Email me about a photograph or a print, or send a message on Instagram.</p>
-    <p class="ways"><a href="mailto:carsoreo@gmail.com">carsoreo@gmail.com</a><a href="https://www.instagram.com/car_sore/" target="_blank" rel="noopener">@car_sore on Instagram</a></p>
+    <p>Many of these are on Redbubble. For anything else, email me or send a message on Instagram.</p>
+    <p class="ways"><a href="mailto:carsoreo@gmail.com">carsoreo@gmail.com</a><a href="https://www.instagram.com/car_sore/" target="_blank" rel="noopener">@car_sore on Instagram</a><a href="https://www.redbubble.com/people/carsore/shop" target="_blank" rel="noopener">Redbubble shop</a></p>
   </section>
 </div>
 </main>
@@ -184,14 +186,14 @@
   <button class="motion" type="button"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause motion</span></button>
 </footer>
 
-<dialog class="lb" id="lb" aria-label="Photo viewer">
+<dialog class="lb" id="lb" aria-label="Photo viewer" autofocus>
   <i class="ground"></i>
   <div class="bar">
     <span class="n" id="lb-n"></span>
     <button id="lb-play" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
     <button id="lb-copy" type="button"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span>Copy link</span></button>
     <button id="lb-zoom" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-in"/></svg><span>Zoom in</span></button>
-    <button id="lb-close" type="button" aria-label="Close" autofocus><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <button id="lb-close" type="button" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <figure id="lb-fig"></figure>
   <button class="prev" id="lb-prev" type="button" aria-label="Previous photo"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>

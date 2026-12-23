@@ -3,7 +3,7 @@
 [![tests](https://github.com/carsoreo/photography/actions/workflows/test.yml/badge.svg)](https://github.com/carsoreo/photography/actions/workflows/test.yml)
 [![Live gallery](https://img.shields.io/badge/live-carsoreo.github.io%2Fphotography-007190?style=flat-square)](https://carsoreo.github.io/photography/)
 [![Instagram](https://img.shields.io/badge/@car__sore-0D2B33?style=flat-square&logo=instagram&logoColor=96D1AA)](https://www.instagram.com/car_sore/)
-![Photos](https://img.shields.io/badge/photos-101-00978D?style=flat-square)
+![Photos](https://img.shields.io/badge/photos-88-00978D?style=flat-square)
 
 Wildlife, landscape and street photography by Carson Orejola. A static site in plain HTML, CSS and JavaScript, with no framework, no build step and nothing loaded from another server.
 

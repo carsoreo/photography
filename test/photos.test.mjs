@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
@@ -164,4 +165,12 @@ test('the page loads nothing from another site, and its local files and in-page 
 test('the README photo count matches photos.js', () => {
   const badge = read('README.md').toString().match(/badge\/photos-(\d+)-/);
   assert.equal(Number(badge?.[1]), shown.length);
+});
+
+test('the security policy allows exactly the inline scripts on the page', () => {
+  const html = read('index.html').toString().replaceAll('\r\n', '\n');
+  const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
+  assert.deepEqual(csp.match(/'sha256-[^']+'/g), inline, `script-src should list ${inline.join(' ')}`);
+  assert.doesNotMatch(html, /<[^>]+\son\w+="/, 'inline handlers are blocked by the policy');
 });
